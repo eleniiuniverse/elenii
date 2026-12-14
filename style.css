@@ -131,7 +131,7 @@ body.cozy .smoke circle { animation: puff 4s ease-out infinite; }
 .smoke circle:nth-child(3) { animation-delay: 2.6s; }
 @keyframes puff {
   0%   { opacity: 0; transform: translateY(20px); }
-  30%  { opacity: 0.6; }
+  30%  { opacity: 0.75; }
   100% { opacity: 0; transform: translateY(-50px); }
 }
 
@@ -208,24 +208,21 @@ body.cozy .smoke circle { animation: puff 4s ease-out infinite; }
 html.deko-kranz .deko-kranz, html.deko-lichter .deko-lichter, html.deko-bogen .deko-bogen,
 html.deko-schal .deko-schal, html.deko-schleifen .deko-schleifen { display: inline; }
 
-/* Momo läuft weg (nach rechts hinter die Mauer) und kommt langsam zurück */
-#momo.flieht { animation: flieht 0.9s ease-in forwards; }
-#momo.weg { transform: translate(600px, -4px); opacity: 0; }
-#momo.zurueck { animation: zurueck 3.2s ease-out forwards; }
-@keyframes flieht {
-  0%   { transform: translate(0, 0) rotate(0deg); }
-  15%  { transform: translate(-6px, 5px) rotate(-4deg); }
-  35%  { transform: translate(50px, -16px) rotate(8deg); }
-  60%  { transform: translate(220px, -4px) rotate(4deg); }
-  100% { transform: translate(600px, -4px) rotate(6deg); opacity: 1; }
-}
-@keyframes zurueck {
-  0%   { transform: translate(600px, -4px); opacity: 0; }
-  15%  { opacity: 1; }
-  100% { transform: translate(0, 0); opacity: 1; }
-}
-#momo { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* Momo wird beim Weglaufen ausgeblendet, der Läufer übernimmt */
+#momo { transition: opacity 0.15s; }
+
+/* Easter Eggs */
+.rollo { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0; transition: transform 1.4s ease-in-out; }
+.rollo.zu { transform: scaleY(1); }
+.lampe-licht { transition: opacity 0.4s; }
+.lampe-licht.aus { opacity: 0; }
+.lampe-licht.an-flackern { animation: flackern 0.9s steps(1) 1; }
+@keyframes flackern { 0% { opacity: 0.2; } 20% { opacity: 0.9; } 35% { opacity: 0.1; } 55% { opacity: 1; } 70% { opacity: 0.5; } 100% { opacity: 1; } }
+.tuer-offen { display: none; }
+html.tuer-auf .tuer-offen { display: inline; }
+html.tuer-auf #house .deko-kranz { display: none; }
+.puffs circle { opacity: 0; animation: puff 3s ease-out 1 forwards; }
 @media (prefers-reduced-motion: reduce) {
-  #momo.flieht, #momo.zurueck { animation: none; }
-  #momo.flieht, #momo.weg { opacity: 0; transition: opacity 0.6s; }
+  .rollo { transition: none; }
 }

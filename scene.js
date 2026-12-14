@@ -349,11 +349,18 @@
     el("path", { d: `M${x} ${base - H - 6} V${base - H - 48}`, stroke: c, "stroke-width": 3 }, lamps);
     el("path", { d: `M${x - 24} ${base - H - 46} Q ${x} ${base - H - 76} ${x + 24} ${base - H - 46} Z`, fill: c }, lamps);
     el("circle", { cx: x, cy: base - H - 72, r: 5, fill: c }, lamps);
-    // Licht
-    el("circle", { cx: x, cy: base - H - 27, r: 110, fill: "url(#window-glow)" }, villageLights);
-    el("ellipse", { cx: x, cy: base + 18, rx: 80, ry: 16, fill: "url(#window-glow)" }, villageLights);
-    el("path", { d: `M${x - 13} ${base - H - 7} L${x + 13} ${base - H - 7} L${x + 17} ${base - H - 47} L${x - 17} ${base - H - 47} Z`, fill: "#ffe08a" }, villageLights);
-    el("path", { d: `M${x} ${base - H - 7} V${base - H - 47}`, stroke: c, "stroke-width": 3 }, villageLights);
+    // Licht (je Laterne eine eigene Gruppe, damit man sie ausschalten kann)
+    const lg = el("g", { class: "lampe-licht" }, villageLights);
+    el("circle", { cx: x, cy: base - H - 27, r: 110, fill: "url(#window-glow)" }, lg);
+    el("ellipse", { cx: x, cy: base + 18, rx: 80, ry: 16, fill: "url(#window-glow)" }, lg);
+    el("path", { d: `M${x - 13} ${base - H - 7} L${x + 13} ${base - H - 7} L${x + 17} ${base - H - 47} L${x - 17} ${base - H - 47} Z`, fill: "#ffe08a" }, lg);
+    el("path", { d: `M${x} ${base - H - 7} V${base - H - 47}`, stroke: c, "stroke-width": 3 }, lg);
+    // Easter Egg: Laterne per Klick aus- und wieder einschalten
+    const hit = el("rect", { x: x - 26, y: base - H - 80, width: 52, height: H + 84, fill: "transparent", "pointer-events": "all", class: "ei" }, lamps);
+    hit.addEventListener("click", () => {
+      if (lg.classList.contains("aus")) { lg.classList.remove("aus"); lg.classList.add("an-flackern"); setTimeout(() => lg.classList.remove("an-flackern"), 900); }
+      else lg.classList.add("aus");
+    });
   });
 
   // Laternen stehen vor der Mauer am Gehweg
@@ -457,22 +464,155 @@
     [175, 700, 1010].forEach((x) => { const b = roadY(x) - 22; cap(`M${x - 20} ${b - 247} Q ${x} ${b - 262} ${x + 20} ${b - 247}`, 5); });
   }
 
-  // Momo, unsere scheue Katze: läuft weg und kommt nach einer Weile zurück
+  // Momo, unsere scheue Katze: rennt weg (mal hinters Haus, mal hinter die Mauer)
+  // und schleicht nach einer Weile gemütlich zurück
   {
     const momo = $("momo");
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function makeRunner(parent) {
+      const g = el("g", { class: "runner", style: "display:none", "pointer-events": "none" }, parent);
+      const C = "#1c1b21";
+      const legsA = el("g", { stroke: C, "stroke-width": 5, "stroke-linecap": "round" }, g);
+      el("path", { d: "M20 -14 L36 -3 M15 -14 L27 -1 M-20 -14 L-36 -4 M-16 -14 L-28 -1", fill: "none" }, legsA);
+      const legsB = el("g", { stroke: C, "stroke-width": 5, "stroke-linecap": "round" }, g);
+      el("path", { d: "M20 -14 L14 -1 M15 -14 L8 -2 M-20 -14 L-12 -1 M-16 -14 L-6 -2", fill: "none" }, legsB);
+      el("path", { d: "M-28 -24 Q -46 -30 -50 -46", fill: "none", stroke: C, "stroke-width": 5, "stroke-linecap": "round" }, g);
+      el("ellipse", { cx: 0, cy: -21, rx: 30, ry: 11, fill: C }, g);
+      el("circle", { cx: 31, cy: -31, r: 10.5, fill: C }, g);
+      el("path", { d: "M24 -38 L26 -49 L32 -40 Z M33 -39 L38 -49 L40 -36 Z", fill: C }, g);
+      el("ellipse", { cx: 35, cy: -32, rx: 2.4, ry: 1.8, fill: "#7ddc4a" }, g);
+      const schal = el("g", { class: "deko deko-schal" }, g);
+      el("path", { d: "M22 -28 Q 25 -20 22 -14 L 18 -15 Q 21 -21 18 -27 Z", fill: "#b23a33" }, schal);
+      return { g, legsA, legsB };
+    }
+    // Läufer hinter dem Haus (Ebene vor dem Haus eingefügt) und hinter der Mauer (Ebene der Katze)
+    const hausEbene = el("g", {}, $("land")); $("land").insertBefore(hausEbene, $("house"));
+    const mauerEbene = el("g", {}, $("land")); $("land").insertBefore(mauerEbene, momo.nextSibling);
+    const ROUTEN = {
+      haus:  { r: makeRunner(hausEbene),  pts: [[812, 672], [700, 664], [640, 650], [420, 648]] },
+      mauer: { r: makeRunner(mauerEbene), pts: [[812, 672], [900, 668], [1000, 670], [1500, 666]] },
+    };
+    function travel(r, pts, speed, run, done) {
+      const segs = []; let total = 0;
+      for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); segs.push([pts[i], pts[i + 1], l]); total += l; }
+      r.g.style.display = "";
+      const t0 = performance.now();
+      const step = (now) => {
+        const d = Math.min(total, ((now - t0) / 1000) * speed);
+        let rest = d, seg = segs[segs.length - 1], f = 1;
+        for (const sg of segs) { if (rest <= sg[2]) { seg = sg; f = rest / sg[2]; break; } rest -= sg[2]; }
+        const x = seg[0][0] + (seg[1][0] - seg[0][0]) * f, y = seg[0][1] + (seg[1][1] - seg[0][1]) * f;
+        const dir = seg[1][0] >= seg[0][0] ? 1 : -1;
+        const hop = run ? -Math.abs(Math.sin(d / 9)) * 6 : -Math.abs(Math.sin(d / 7)) * 1.2;
+        r.g.setAttribute("transform", `translate(${x.toFixed(1)} ${(y + hop).toFixed(1)}) scale(${dir * 1.05} 1.05)`);
+        const frame = Math.floor(d / (run ? 16 : 10)) % 2;
+        r.legsA.style.display = frame ? "none" : ""; r.legsB.style.display = frame ? "" : "none";
+        if (d < total) requestAnimationFrame(step); else { r.g.style.display = "none"; if (done) done(); }
+      };
+      requestAnimationFrame(step);
+    }
     let away = false;
     const flee = () => {
       if (away) return;
       away = true;
-      momo.classList.add("flieht");
-      setTimeout(() => { momo.classList.remove("flieht"); momo.classList.add("weg"); }, 900);
-      setTimeout(() => {
-        momo.classList.remove("weg"); momo.classList.add("zurueck");
-        setTimeout(() => { momo.classList.remove("zurueck"); away = false; }, 3200);
-      }, 9000);
+      if (ruhig) {
+        momo.style.transition = "opacity 0.6s"; momo.style.opacity = 0;
+        setTimeout(() => { momo.style.opacity = 1; away = false; }, 9000);
+        return;
+      }
+      const route = ROUTEN[Math.random() < 0.5 ? "haus" : "mauer"];
+      momo.style.visibility = "hidden";
+      travel(route.r, route.pts, 540, true, () => {
+        setTimeout(() => travel(route.r, route.pts.slice().reverse(), 85, false, () => { momo.style.visibility = ""; away = false; }), 5000 + Math.random() * 5000);
+      });
     };
     momo.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") flee(); });
     momo.addEventListener("pointerdown", flee);
+    window.__momoFlee = (name) => { if (name) { const orig = Math.random; Math.random = () => (name === "haus" ? 0.1 : 0.9); flee(); Math.random = orig; } else flee(); };
+  }
+
+  // ---------- Easter Eggs ----------
+  {
+    const house = $("house"), houseLights = $("lights");
+    // Rollläden: Klick auf ein Fenster lässt den Rollladen herunter (und wieder hoch)
+    const FENSTER = [[320, 530, 52, 58], [500, 530, 66, 58], [331, 430, 30, 42], [513, 438, 36, 50]];
+    FENSTER.forEach(([x, y, w, h], i) => {
+      el("rect", { x: x - 4, y: y - 9, width: w + 8, height: 8, rx: 2, fill: "#e7dfcc" }, house);
+      const tag = el("rect", { x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx: 4, fill: "url(#lamellen)", class: "rollo" }, house);
+      const nacht = el("rect", { x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx: 4, fill: "url(#lamellen-nacht)", class: "rollo" }, houseLights);
+      const hit = el("rect", { x: x - 4, y: y - 9, width: w + 8, height: h + 12, fill: "transparent", "pointer-events": "all", class: "ei" }, house);
+      hit.addEventListener("click", () => { tag.classList.toggle("zu"); nacht.classList.toggle("zu"); });
+    });
+
+    // Haustür: Klick öffnet sie kurz, warmes Licht fällt heraus
+    const tuer = el("g", { class: "tuer-offen" }, house);
+    el("path", { d: "M418 650 V572 Q418 560 430 560 H442 Q454 560 454 572 V650 Z", fill: "#f2c66d" }, tuer);
+    el("path", { d: "M424 650 V600 H448 V650 Z", fill: "#e6b45a" }, tuer);
+    el("path", { d: "M418 650 V572 Q418 562 424 561 L426 652 Z", fill: "#fbf7ee" }, tuer);
+    const tuerLicht = el("g", { class: "tuer-offen" }, houseLights);
+    el("path", { d: "M418 650 V572 Q418 560 430 560 H442 Q454 560 454 572 V650 Z", fill: "#ffd98a" }, tuerLicht);
+    el("ellipse", { cx: 450, cy: 668, rx: 46, ry: 12, fill: "url(#window-glow)" }, tuerLicht);
+    const tHit = el("rect", { x: 414, y: 556, width: 44, height: 96, fill: "transparent", "pointer-events": "all", class: "ei" }, house);
+    tHit.addEventListener("click", () => {
+      if (document.documentElement.classList.contains("tuer-auf")) return;
+      document.documentElement.classList.add("tuer-auf");
+      setTimeout(() => document.documentElement.classList.remove("tuer-auf"), 3500);
+    });
+
+    // Schornstein: Klick lässt ein paar Rauchwölkchen aufsteigen
+    const sHit = el("rect", { x: 580, y: 360, width: 36, height: 70, fill: "transparent", "pointer-events": "all", class: "ei" }, house);
+    sHit.addEventListener("click", () => {
+      const g = el("g", { class: "puffs" }, house);
+      [[598, 356, 14, 0], [604, 340, 18, 0.4], [596, 322, 22, 0.8]].forEach(([cx, cy, r, dl]) => {
+        const c = el("circle", { cx, cy, r, fill: "#c8c6c2" }, g);
+        c.style.animationDelay = dl + "s";
+      });
+      setTimeout(() => g.remove(), 4000);
+    });
+
+    // Apfelbaum: Klick lässt einen Apfel herunterfallen
+    const tree = $("tree");
+    const apples = [...tree.querySelectorAll('g[fill="#e2524a"] circle, circle[fill="#e2524a"]')];
+    tree.addEventListener("click", () => {
+      const left = apples.filter((a) => a.style.visibility !== "hidden");
+      if (!left.length) return;
+      const a = left[Math.floor(Math.random() * left.length)];
+      const x = +a.getAttribute("cx"), y0 = +a.getAttribute("cy");
+      a.style.visibility = "hidden";
+      const f = el("circle", { cx: x, cy: y0, r: 6, fill: "#e2524a" }, $("land"));
+      $("land").insertBefore(f, tree.nextSibling);
+      const ground = 668, t0 = performance.now();
+      let y = y0, v = 0, xx = x, last = t0, bounces = 0;
+      const step = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        v += 1400 * dt; y += v * dt;
+        if (y > ground) { y = ground; v = -v * 0.35; bounces++; }
+        if (bounces) xx += 18 * dt;
+        f.setAttribute("cy", y.toFixed(1)); f.setAttribute("cx", xx.toFixed(1));
+        if (now - t0 < 2200) requestAnimationFrame(step);
+        else setTimeout(() => { f.style.transition = "opacity 1s"; f.style.opacity = 0; setTimeout(() => { f.remove(); a.style.visibility = ""; }, 15000); }, 6000);
+      };
+      requestAnimationFrame(step);
+    });
+    tree.classList.add("ei");
+
+    // Mond: Klick schickt eine Sternschnuppe über den Himmel
+    const moon = $("moon");
+    moon.addEventListener("click", () => {
+      if (+moon.getAttribute("opacity") < 0.5) return;
+      const sx = vb.x + vb.w * (0.15 + Math.random() * 0.35), sy = Math.max(vb.y + 40, 160 + Math.random() * 60);
+      const line = el("line", { x1: 0, y1: 0, x2: 110, y2: 0, stroke: "url(#schnuppe)", "stroke-width": 3, "stroke-linecap": "round" }, $("stars").parentNode);
+      $("stars").parentNode.insertBefore(line, $("stars").nextSibling);
+      const t0 = performance.now();
+      const step = (now) => {
+        const t = (now - t0) / 1000;
+        line.setAttribute("transform", `translate(${sx + t * 520} ${sy + t * 190}) rotate(20)`);
+        line.setAttribute("opacity", t < 0.15 ? t / 0.15 : Math.max(0, 1 - (t - 0.5) / 0.4));
+        if (t < 0.9) requestAnimationFrame(step); else line.remove();
+      };
+      requestAnimationFrame(step);
+    });
+    moon.style.cursor = "default";
   }
 
   // Sterne

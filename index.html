@@ -6,7 +6,7 @@
   <title>elenii – meine kleine Ecke im Netz</title>
   <meta name="description" content="Ein kleines gelbes Haus mit Garten, mit echtem Wetter, Tag und Nacht. Dazu Spielideen, Sammlungen und alles, was mir Freude macht.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body class="phase-nacht">
   <main class="scene" aria-label="Landschaft mit einem kleinen gelben Haus und Garten, mit dem aktuellen Wetter">
@@ -26,7 +26,16 @@
           <stop offset="1" stop-color="#ffd36b" stop-opacity="0"/>
         </radialGradient>
         <!-- Gemeinsame Farbstimmung für die ganze Landschaft (Werte setzt scene.js) -->
-        <filter id="tint" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <pattern id="lamellen" width="8" height="5" patternUnits="userSpaceOnUse">
+        <rect width="8" height="5" fill="#d3cab6"/><rect y="4" width="8" height="1" fill="#a89f8b"/>
+      </pattern>
+      <pattern id="lamellen-nacht" width="8" height="5" patternUnits="userSpaceOnUse">
+        <rect width="8" height="5" fill="#3d3c4c"/><rect y="4" width="8" height="1" fill="#2b2a37"/>
+      </pattern>
+      <linearGradient id="schnuppe" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="110" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="1"/>
+      </linearGradient>
+      <filter id="tint" x="-5%" y="-40%" width="110%" height="150%" color-interpolation-filters="sRGB">
           <feColorMatrix id="dim-matrix" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
         </filter>
         <mask id="moon-mask">
@@ -256,7 +265,7 @@
     <p class="noscript">Für das Wetterbild bitte JavaScript einschalten.</p>
   </noscript>
 
-  <script src="projekte.js?v=28"></script>
-  <script src="scene.js?v=28"></script>
+  <script src="projekte.js?v=30"></script>
+  <script src="scene.js?v=30"></script>
 </body>
 </html>
