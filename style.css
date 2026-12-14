@@ -213,8 +213,8 @@ html.deko-schal .deko-schal, html.deko-schleifen .deko-schleifen { display: inli
 #momo { transition: opacity 0.15s; }
 
 /* Easter Eggs */
-.rollo { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0; transition: transform 1.4s ease-in-out; }
-.rollo.zu { transform: scaleY(1); }
+.rollo, body.ready #world .rollo { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0; transition: transform 3.5s ease-in-out; }
+.rollo.zu, body.ready #world .rollo.zu { transform: scaleY(1); }
 .lampe-licht { transition: opacity 0.4s; }
 .lampe-licht.aus { opacity: 0; }
 .lampe-licht.an-flackern { animation: flackern 0.9s steps(1) 1; }

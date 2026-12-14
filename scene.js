@@ -541,7 +541,15 @@
       const tag = el("rect", { x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx: 4, fill: "url(#lamellen)", class: "rollo" }, house);
       const nacht = el("rect", { x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx: 4, fill: "url(#lamellen-nacht)", class: "rollo" }, houseLights);
       const hit = el("rect", { x: x - 4, y: y - 9, width: w + 8, height: h + 12, fill: "transparent", "pointer-events": "all", class: "ei" }, house);
-      hit.addEventListener("click", () => { tag.classList.toggle("zu"); nacht.classList.toggle("zu"); });
+      let laeuft = false;
+      hit.addEventListener("click", () => {
+        // langsam runter, kurz zu lassen, dann von selbst langsam wieder hoch
+        if (laeuft) return;
+        laeuft = true;
+        tag.classList.add("zu"); nacht.classList.add("zu");
+        setTimeout(() => { tag.classList.remove("zu"); nacht.classList.remove("zu"); }, 3500 + 2500);
+        setTimeout(() => { laeuft = false; }, 3500 + 2500 + 3500);
+      });
     });
 
     // Haustür: Klick öffnet sie kurz, warmes Licht fällt heraus
