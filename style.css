@@ -1,0 +1,231 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #141f5c;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#world, #weather, #flash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#weather, #flash { pointer-events: none; }
+
+body.ready #world * { transition: fill 2s ease, opacity 2s ease; }
+body.ready #sky-top, body.ready #sky-bottom { transition: stop-color 2s ease; }
+
+/* Titel */
+.title {
+  position: absolute;
+  top: 3.5vh;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(20, 30, 80, 0.35);
+  pointer-events: none;
+}
+
+.title h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: normal;
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  letter-spacing: 0.06em;
+}
+
+.welcome {
+  margin: 0.3rem 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.8vw, 1.6rem);
+  opacity: 0.95;
+}
+
+/* Katze: Schwanz wedelt gemächlich, Augen leuchten nachts leicht */
+#cat .tail { transform-box: fill-box; transform-origin: 0% 0%; animation: tail 5s ease-in-out infinite; }
+@keyframes tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(9deg); } }
+body.phase-nacht #cat .eye-glow, body.phase-abend #cat .eye-glow { opacity: 0.55; }
+
+/* ---------- Variante "erwachsen": gedeckter, ruhiger, reduzierter ---------- */
+/* gedeckte Farben gelten jetzt immer */
+#world { filter: saturate(0.62) contrast(0.95) brightness(0.97); }
+html.erwachsen .meadow { display: none; }
+html.erwachsen #cat .tail { animation-duration: 8s; }
+html.erwachsen .title h1 {
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: 0.45em;
+  text-transform: lowercase;
+  padding-left: 0.45em;
+}
+html.erwachsen .welcome {
+  font-style: normal;
+  font-size: clamp(0.8rem, 1.6vw, 1rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+html.erwachsen .welcome::before, html.erwachsen .welcome::after {
+  content: ""; display: inline-block; width: 2.2em; height: 1px; background: currentColor;
+  vertical-align: middle; margin: 0 0.9em; opacity: 0.6;
+}
+html.erwachsen .project .board { fill: #4c4037; stroke: #3a312a; stroke-width: 1.5; }
+html.erwachsen .project .grain { stroke: #5a4c41; opacity: 0.6; }
+html.erwachsen .project .name { fill: #efe6d6; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
+html.erwachsen .project:hover .board, html.erwachsen .project:focus .board { fill: #5d4f44; }
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(20, 18, 30, 0.28) 100%);
+}
+
+/* Kleine Links */
+.legal {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.5rem;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.legal a { color: inherit; text-decoration: none; }
+.legal a:hover, .legal a:focus { text-decoration: underline; }
+
+/* Wolken */
+.cloud { animation: drift linear infinite; }
+@keyframes drift {
+  from { transform: translateX(-400px); }
+  to   { transform: translateX(2000px); }
+}
+
+/* Baum im Wind */
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway var(--sway-speed, 6s) ease-in-out infinite alternate;
+}
+.sway.slow { animation-duration: calc(var(--sway-speed, 6s) * 1.3); }
+@keyframes sway {
+  from { transform: rotate(calc(var(--sway, 1deg) * -1)); }
+  to   { transform: rotate(var(--sway, 1deg)); }
+}
+
+/* Rauch aus dem Kamin */
+.smoke circle { fill: #e6e6e6; opacity: 0; }
+body.cozy .smoke circle { animation: puff 4s ease-out infinite; }
+.smoke circle:nth-child(2) { animation-delay: 1.3s; }
+.smoke circle:nth-child(3) { animation-delay: 2.6s; }
+@keyframes puff {
+  0%   { opacity: 0; transform: translateY(20px); }
+  30%  { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-50px); }
+}
+
+/* Sterne */
+.star { animation: twinkle 3s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Blitz */
+#flash { background: #fff; opacity: 0; }
+#flash.on { animation: flash 0.6s ease-out; }
+@keyframes flash {
+  0% { opacity: 0; } 10% { opacity: 0.8; } 20% { opacity: 0.1; } 30% { opacity: 0.6; } 100% { opacity: 0; }
+}
+
+/* Projekt-Symbole */
+.project { cursor: pointer; }
+.project .board { fill: #b8865a; stroke: #7a5332; stroke-width: 2; stroke-linejoin: round; }
+.project .grain { stroke: #a2734a; stroke-width: 1.2; fill: none; opacity: 0.8; }
+.project .name { font-size: 16px; fill: #3b2714; font-family: Georgia, "Times New Roman", serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.project .pop { transition: transform 0.3s ease; }
+.project:hover .pop, .project:focus .pop { transform: rotate(-2.5deg); }
+.project:hover .board, .project:focus .board { fill: #c9976a; }
+.project:focus { outline: none; }
+.project:focus .board { stroke: #fff3d6; stroke-width: 3; }
+.project.soon { cursor: default; }
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0.35rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(30, 30, 60, 0.9);
+  color: #fff;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.noscript {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem;
+  text-align: center;
+  background: #fff;
+}
+
+/* Handy hochkant: kleine Links nach oben */
+@media (max-aspect-ratio: 4/5) {
+  .legal { right: 0; left: 0; text-align: center; font-size: 0.68rem; bottom: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .sway, .star, .smoke circle, #cat .tail { animation: none !important; }
+}
+
+/* nur für Screenreader und Suchmaschinen, nicht sichtbar */
+.unsichtbar {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0;
+}
+
+/* Handy: Begrüßung als Zweizeiler, größer */
+@media (max-aspect-ratio: 4/5) {
+  .title { top: 2.6rem; }
+  .welcome span { display: block; }
+  .welcome .w1 { font-size: clamp(2.4rem, 12vw, 3.2rem); line-height: 1.1; }
+  .welcome .w2 { font-size: clamp(1.25rem, 6vw, 1.6rem); margin-top: 0.2rem; }
+}
+
+/* Weihnachtsschmuck: jedes Teil einzeln an- und ausschaltbar */
+.deko { display: none; }
+html.deko-kranz .deko-kranz, html.deko-lichter .deko-lichter, html.deko-bogen .deko-bogen,
+html.deko-schal .deko-schal, html.deko-schleifen .deko-schleifen { display: inline; }
+
+/* Momo läuft weg (nach rechts hinter die Mauer) und kommt langsam zurück */
+#momo.flieht { animation: flieht 0.9s ease-in forwards; }
+#momo.weg { transform: translate(600px, -4px); opacity: 0; }
+#momo.zurueck { animation: zurueck 3.2s ease-out forwards; }
+@keyframes flieht {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  15%  { transform: translate(-6px, 5px) rotate(-4deg); }
+  35%  { transform: translate(50px, -16px) rotate(8deg); }
+  60%  { transform: translate(220px, -4px) rotate(4deg); }
+  100% { transform: translate(600px, -4px) rotate(6deg); opacity: 1; }
+}
+@keyframes zurueck {
+  0%   { transform: translate(600px, -4px); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+#momo { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  #momo.flieht, #momo.zurueck { animation: none; }
+  #momo.flieht, #momo.weg { opacity: 0; transition: opacity 0.6s; }
+}

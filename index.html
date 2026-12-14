@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>elenii – meine kleine Ecke im Netz</title>
+  <meta name="description" content="Ein kleines gelbes Haus mit Garten, mit echtem Wetter, Tag und Nacht. Dazu Spielideen, Sammlungen und alles, was mir Freude macht.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+  <link rel="stylesheet" href="style.css?v=28">
+</head>
+<body class="phase-nacht">
+  <main class="scene" aria-label="Landschaft mit einem kleinen gelben Haus und Garten, mit dem aktuellen Wetter">
+    <svg id="world" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ein kleines gelbes Haus mit Garten in einer Hügellandschaft">
+      <defs>
+        <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="640">
+          <stop id="sky-top" offset="0" stop-color="#1b2a8a"/>
+          <stop id="sky-bottom" offset="0.78" stop-color="#7a74d8"/>
+          <stop id="sky-glow" offset="1" stop-color="#b9a2ea"/>
+        </linearGradient>
+        <radialGradient id="sun-glow">
+          <stop offset="0" stop-color="#fff6c2" stop-opacity="0.9"/>
+          <stop offset="1" stop-color="#fff6c2" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="window-glow">
+          <stop offset="0" stop-color="#ffd36b" stop-opacity="0.7"/>
+          <stop offset="1" stop-color="#ffd36b" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Gemeinsame Farbstimmung für die ganze Landschaft (Werte setzt scene.js) -->
+        <filter id="tint" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+          <feColorMatrix id="dim-matrix" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+        </filter>
+        <mask id="moon-mask">
+          <circle r="60" fill="#fff"/>
+          <circle cx="22" cy="-14" r="48" fill="#000"/>
+        </mask>
+      </defs>
+
+      <!-- Himmel -->
+      <rect x="-1000" y="-3000" width="3600" height="4600" fill="url(#sky)"/>
+      <g id="stars" opacity="0"></g>
+
+      <!-- Sonne und Mond -->
+      <g id="sun" opacity="0">
+        <circle r="130" fill="url(#sun-glow)"/>
+        <circle r="50" fill="#ffd84a"/>
+      </g>
+      <g id="moon" opacity="0">
+        <circle r="56" fill="#f3f0dc" mask="url(#moon-mask)"/>
+      </g>
+
+      <!-- Wolken -->
+      <g id="clouds"></g>
+
+      <!-- Ebenen der Landschaft, von hinten nach vorne -->
+      <path id="l-far" fill="#3b4fb5"
+        d="M-200 462 C -50 428 80 422 200 440 C 330 460 420 416 560 414 C 700 412 780 448 900 444 C 1040 440 1120 406 1260 408 C 1400 410 1480 446 1800 436 L1800 1600 L-200 1600 Z"/>
+      <path id="l-mid" fill="#2c3d99"
+        d="M-200 480 C 100 455 350 462 600 475 C 850 488 1100 455 1400 465 C 1600 472 1700 468 1800 470 L1800 1600 L-200 1600 Z"/>
+
+      <!-- Baumreihen als Silhouetten -->
+      <g id="l-trees" fill="#141f5c"></g>
+
+      <!-- Wiese -->
+      <path id="l-ground" fill="#24338a"
+        d="M-200 505 C 150 490 450 498 750 505 C 1050 512 1350 492 1800 500 L1800 1600 L-200 1600 Z"/>
+      <!-- kleiner Hügel unter dem Haus -->
+      <path id="l-hill" fill="#24338a"
+        d="M-20 730 C 80 640 250 592 450 588 C 640 590 780 640 960 730 L960 1600 L-20 1600 Z"/>
+      <path id="l-front" fill="#1d2a75"
+        d="M-200 720 C 200 690 500 700 800 712 C 1100 724 1400 700 1800 708 L1800 1600 L-200 1600 Z"/>
+
+      <g id="land" filter="url(#tint)">
+      <!-- Das Dorf im Hintergrund (Häuser setzt scene.js) -->
+      <g id="village"></g>
+
+      <!-- Dorfstraße -->
+      <!-- Gehweg mit Bordstein -->
+      <path fill="none" stroke="#b4b1aa" stroke-width="22" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770" transform="translate(0 -30)"/>
+      <path fill="none" stroke="#8f8c86" stroke-width="3" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770" transform="translate(0 -19)"/>
+      <path fill="none" stroke="#d6d3cb" stroke-width="2" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770" transform="translate(0 -21)"/>
+      <!-- geteerte Straße -->
+      <path id="road" fill="none" stroke="#5d6166" stroke-width="40" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770"/>
+      <path fill="none" stroke="#6a6e73" stroke-width="2" stroke-dasharray="3 9" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770" transform="translate(0 -8)" opacity="0.6"/>
+      <path fill="none" stroke="#f1efe8" stroke-width="3" stroke-dasharray="26 22" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770" opacity="0.75"/>
+      <path fill="none" stroke="#8f8c86" stroke-width="3" d="M-200 792 C 200 772 600 760 1000 770 C 1300 778 1550 762 1800 770" transform="translate(0 21)"/>
+      <!-- Weg von unserer Haustür zur Straße -->
+      <path id="garden-path" fill="none" stroke="#c99274" stroke-width="40" stroke-linecap="butt"
+        d="M436 640 C 436 690 546 676 548 728"/>
+
+      <!-- kleiner Baum links -->
+      <g id="tree-small" class="sway slow">
+        <rect x="146" y="560" width="16" height="110" rx="6" fill="#6d4a2f"/>
+        <path d="M154 600 Q 140 585 128 590 M154 610 Q 170 596 182 598" stroke="#6d4a2f" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <circle cx="154" cy="545" r="52" fill="#4f8f45"/>
+        <circle cx="122" cy="575" r="34" fill="#5a9c4d"/>
+        <circle cx="186" cy="578" r="28" fill="#4a8742"/>
+        <circle cx="140" cy="520" r="24" fill="#66a957"/>
+        <circle cx="176" cy="560" r="22" fill="#000" opacity="0.08"/>
+        <g fill="#8cc77a" opacity="0.85"><ellipse cx="132" cy="508" rx="5" ry="3"/><ellipse cx="160" cy="530" rx="5" ry="3"/><ellipse cx="114" cy="566" rx="5" ry="3"/><ellipse cx="182" cy="520" rx="5" ry="3"/><ellipse cx="150" cy="566" rx="5" ry="3"/></g>
+      </g>
+
+      <!-- Haus -->
+      <g id="house">
+        <!-- Schornstein -->
+        <rect x="586" y="372" width="24" height="56" rx="5" fill="#6b5f5a"/>
+        <g id="smoke" class="smoke">
+          <circle cx="598" cy="352" r="12"/>
+          <circle cx="610" cy="320" r="16"/>
+          <circle cx="598" cy="284" r="20"/>
+        </g>
+        <!-- Hauptdach -->
+        <path d="M384 520 Q 380 514 386 508 L462 410 Q 468 402 478 402 L604 402 Q 616 402 620 412 L644 508 Q 646 520 634 520 Z" fill="#5e524e"/>
+        <path d="M392 512 L468 414 L606 414 L634 512" fill="none" stroke="#6f625d" stroke-width="3" opacity="0.6"/>
+        <!-- Hauptteil -->
+        <path d="M400 520 H628 V640 Q 628 650 618 650 H400 Z" fill="#f4dc8e"/>
+        <rect x="618" y="520" width="10" height="130" fill="#fbecc0"/>
+        <!-- Gaube mit Giebel -->
+        <path d="M486 518 V432 H576 V518 Z" fill="#f4dc8e"/>
+        <path d="M472 444 Q 466 440 472 434 L524 368 Q 531 360 538 368 L590 434 Q 596 440 590 444 L578 446 L531 386 L484 446 Z" fill="#4a403d"/>
+        <path d="M486 438 L531 382 L576 438 Z" fill="#f4dc8e"/>
+        <rect x="513" y="438" width="36" height="50" rx="6" fill="#bfe3f2"/>
+        <path d="M531 438 V488" stroke="#fbf7ee" stroke-width="4"/>
+        <rect x="513" y="438" width="36" height="50" rx="6" fill="none" stroke="#fbf7ee" stroke-width="5"/>
+        <!-- Eingang unter dem Dach -->
+        <path d="M400 520 H470 V650 H400 Z" fill="#e2c978"/>
+        <rect x="462" y="520" width="10" height="130" rx="3" fill="#fbecc0"/>
+        <path d="M418 650 V572 Q 418 560 430 560 H442 Q 454 560 454 572 V650 Z" fill="#fbf7ee"/>
+        <rect x="428" y="574" width="16" height="22" rx="4" fill="#bfe3f2"/>
+        <circle cx="447" cy="610" r="3.5" fill="#9a8f7a"/>
+        <!-- Giebelflügel links -->
+        <path d="M290 486 H402 V650 H300 Q 290 650 290 640 Z" fill="#f4dc8e"/>
+        <rect x="290" y="486" width="10" height="164" rx="3" fill="#fbecc0"/>
+        <path d="M274 494 Q 268 490 273 484 L336 388 Q 346 376 356 388 L419 484 Q 424 490 418 494 L406 496 L346 404 L286 496 Z" fill="#4a403d"/>
+        <path d="M290 488 L346 402 L402 488 Z" fill="#f4dc8e"/>
+        <rect x="331" y="430" width="30" height="42" rx="6" fill="#bfe3f2"/>
+        <path d="M346 430 V472" stroke="#fbf7ee" stroke-width="4"/>
+        <rect x="331" y="430" width="30" height="42" rx="6" fill="none" stroke="#fbf7ee" stroke-width="5"/>
+        <!-- Fenster unten links mit Blumenkasten -->
+        <rect x="320" y="530" width="52" height="58" rx="6" fill="#bfe3f2"/>
+        <path d="M346 530 V588" stroke="#fbf7ee" stroke-width="4"/>
+        <rect x="320" y="530" width="52" height="58" rx="6" fill="none" stroke="#fbf7ee" stroke-width="5"/>
+        <rect x="314" y="588" width="64" height="10" rx="4" fill="#fbf7ee"/>
+        <g fill="#f28cb1"><circle cx="326" cy="586" r="6"/><circle cx="346" cy="584" r="6"/><circle cx="366" cy="586" r="6"/></g>
+        <!-- großes Fenster rechts mit Blumenkasten -->
+        <rect x="500" y="530" width="66" height="58" rx="6" fill="#bfe3f2"/>
+        <path d="M533 530 V588" stroke="#fbf7ee" stroke-width="4"/>
+        <rect x="500" y="530" width="66" height="58" rx="6" fill="none" stroke="#fbf7ee" stroke-width="5"/>
+        <rect x="494" y="588" width="78" height="10" rx="4" fill="#fbf7ee"/>
+        <g fill="#f6b23c"><circle cx="506" cy="586" r="6"/><circle cx="526" cy="584" r="6"/><circle cx="546" cy="584" r="6"/><circle cx="564" cy="586" r="6"/></g>
+        <!-- kleiner Stern im Fenster -->
+        <path d="M552 548 l3 6 6 1 -4.5 4.5 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4.5 6 -1 Z" fill="#fbf7ee" opacity="0.9"/>
+      </g>
+
+      <!-- Apfelbaum rechts vom Haus -->
+      <!-- unsere schwarze Streunerkatze halb hinter dem Apfelbaum -->
+      <!-- Momo ist scheu: läuft weg, wenn man drüberfährt oder tippt -->
+      <g id="momo">
+      <g id="cat" aria-hidden="true" transform="translate(806 674) scale(1.15) translate(-860 -678)">
+        <rect x="832" y="596" width="56" height="90" fill="transparent" pointer-events="all"/>
+        <path class="tail" d="M873 675 C 892 680 894 700 886 718" fill="none" stroke="#1c1b21" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M843 678 C 838 652 848 636 860 636 C 872 636 882 652 877 678 Z" fill="#1c1b21"/>
+        <path d="M852 678 q 0 -8 4 -8 q 4 0 4 8 M860 678 q 0 -8 4 -8 q 4 0 4 8" fill="#26252c"/>
+        <path d="M847 626 L848 612 L856 619 Z M873 626 L872 612 L864 619 Z" fill="#1c1b21"/>
+        <path d="M849 623 L849 616 L854 620 Z M871 623 L871 616 L866 620 Z" fill="#4a3a44"/>
+        <circle cx="860" cy="628" r="14" fill="#1c1b21"/>
+        <circle class="eye-glow" cx="860" cy="626" r="16" fill="url(#window-glow)" opacity="0"/>
+        <ellipse cx="854.5" cy="626" rx="3.6" ry="2.8" fill="#7ddc4a"/>
+        <ellipse cx="865.5" cy="626" rx="3.6" ry="2.8" fill="#7ddc4a"/>
+        <ellipse cx="854.5" cy="626" rx="0.9" ry="2.5" fill="#111"/>
+        <ellipse cx="865.5" cy="626" rx="0.9" ry="2.5" fill="#111"/>
+        <path d="M858.5 631 h3 l-1.5 1.6 Z" fill="#c98a9a"/>
+        <path d="M854 632 l-9 -1.5 M854 633 l-9 1.5 M866 632 l9 -1.5 M866 633 l9 1.5" stroke="#8f8f99" stroke-width="0.7" opacity="0.7"/>
+      </g>
+      </g>
+
+      <g id="tree" class="sway">
+        <path d="M721 692 Q 729 580 728 562 H742 Q 741 580 749 692 Z" fill="#6d4a2f"/>
+        <path d="M733 610 Q 705 580 691 566 M738 595 Q 765 570 775 550" stroke="#6d4a2f" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <circle cx="735" cy="545" r="63" fill="#4f8f45"/>
+        <circle cx="692" cy="572" r="43" fill="#4a8742"/>
+        <circle cx="780" cy="567" r="46" fill="#4a8742"/>
+        <circle cx="738" cy="506" r="42" fill="#5a9c4d"/>
+        <circle cx="713" cy="518" r="28" fill="#66a957"/>
+        <circle cx="763" cy="528" r="24" fill="#5fa351"/>
+        <circle cx="766" cy="580" r="32" fill="#000" opacity="0.08"/>
+        <g fill="#8cc77a" opacity="0.8"><ellipse cx="706" cy="538" rx="5" ry="3"/><ellipse cx="720" cy="533" rx="5" ry="3"/><ellipse cx="749" cy="575" rx="5" ry="3"/><ellipse cx="680" cy="516" rx="5" ry="3"/><ellipse cx="708" cy="562" rx="5" ry="3"/><ellipse cx="791" cy="544" rx="5" ry="3"/><ellipse cx="773" cy="543" rx="5" ry="3"/><ellipse cx="751" cy="568" rx="5" ry="3"/><ellipse cx="750" cy="513" rx="5" ry="3"/><ellipse cx="738" cy="523" rx="5" ry="3"/><ellipse cx="754" cy="575" rx="5" ry="3"/><ellipse cx="764" cy="534" rx="5" ry="3"/></g>
+        <g fill="#e2524a"><circle cx="695" cy="530" r="6"/><circle cx="760" cy="500" r="6"/><circle cx="787" cy="565" r="6"/><circle cx="677" cy="580" r="6"/><circle cx="743" cy="550" r="6"/><circle cx="720" cy="490" r="6"/><circle cx="773" cy="530" r="6"/></g>
+      </g>
+        <circle cx="752" cy="460" r="7" fill="#e2524a"/><circle cx="800" cy="580" r="7" fill="#e2524a"/><circle cx="700" cy="590" r="7" fill="#e2524a"/>
+        <circle cx="708" cy="495" r="7" fill="#e2524a"/>
+        <circle cx="770" cy="530" r="7" fill="#e2524a"/>
+        <circle cx="735" cy="575" r="7" fill="#e2524a"/>
+        <circle cx="680" cy="550" r="7" fill="#e2524a"/>
+      </g>
+
+
+      <!-- Straßenlaternen (setzt scene.js) -->
+      <g id="lamps"></g>
+      </g>
+
+      <!-- Licht im Dorf und in den Laternen -->
+      <g id="village-lights" opacity="0" pointer-events="none"></g>
+
+      <!-- Fensterlicht -->
+      <g id="lights" opacity="0" pointer-events="none">
+        <circle cx="346" cy="560" r="90" fill="url(#window-glow)"/>
+        <circle cx="533" cy="560" r="100" fill="url(#window-glow)"/>
+        <rect x="320" y="530" width="52" height="58" rx="6" fill="#ffd36b"/>
+        <rect x="500" y="530" width="66" height="58" rx="6" fill="#ffd36b"/>
+        <rect x="331" y="430" width="30" height="42" rx="6" fill="#ffd36b"/>
+        <rect x="513" y="438" width="36" height="50" rx="6" fill="#ffd36b"/>
+        <path d="M346 530 V588 M533 530 V588 M346 430 V472 M531 438 V488" stroke="#7a5a2a" stroke-width="5"/>
+        <rect x="428" y="574" width="16" height="22" rx="4" fill="#ffd36b"/>
+        <circle cx="436" cy="560" r="40" fill="url(#window-glow)"/>
+      </g>
+
+      <g id="land-front" filter="url(#tint)">
+      <!-- Gartenbeet mit kleiner Steinmauer (Steine setzt scene.js) -->
+      <g id="fence" stroke="#857d70" stroke-width="2"></g>
+      <g id="bushes" fill="#3f7a37">
+        <circle cx="560" cy="668" r="26"/><circle cx="590" cy="674" r="20"/>
+      </g>
+      <g id="flowers"></g>
+      <!-- Futterschälchen für die Katze -->
+      <ellipse cx="486" cy="652" rx="13" ry="4" fill="#5c6f8a"/>
+      <path d="M473 650 Q 486 660 499 650 Z" fill="#7d93b0"/>
+      </g>
+
+
+      <!-- Nebel -->
+      <rect id="fog" x="-1000" y="-3000" width="3600" height="4600" fill="#e9eef1" opacity="0" pointer-events="none"/>
+
+      <!-- Projekt-Symbole -->
+      <g id="projects"></g>
+    </svg>
+
+    <canvas id="weather" aria-hidden="true"></canvas>
+    <div id="flash" aria-hidden="true"></div>
+
+    <header class="title">
+      <h1 class="unsichtbar">elenii</h1>
+      <p class="welcome"><span class="w1">Willkommen</span> <span class="w2">in meinem kleinen Universum</span></p>
+    </header>
+
+
+    <nav class="legal">
+      <a href="mentions-legales.html">Mentions légales · Impressum</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://open-meteo.com/">Wetter: Open-Meteo</a>
+    </nav>
+
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  </main>
+
+  <noscript>
+    <p class="noscript">Für das Wetterbild bitte JavaScript einschalten.</p>
+  </noscript>
+
+  <script src="projekte.js?v=28"></script>
+  <script src="scene.js?v=28"></script>
+</body>
+</html>
