@@ -187,6 +187,7 @@ body.cozy .smoke circle { animation: puff 4s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .cloud, .sway, .star, .smoke circle, #cat .tail { animation: none !important; }
+  #world .glitzer { animation: none; opacity: 0.8; }
 }
 
 /* nur für Screenreader und Suchmaschinen, nicht sichtbar */
@@ -218,6 +219,8 @@ html.deko-schal .deko-schal, html.deko-schleifen .deko-schleifen { display: inli
 .lampe-licht { transition: opacity 0.4s; }
 .lampe-licht.aus { opacity: 0; }
 .lampe-licht.an-flackern { animation: flackern 0.9s steps(1) 1; }
+#world .glitzer { transform-box: fill-box; transform-origin: 50% 50%; animation: glitzer 2.4s ease-in-out infinite; opacity: 0; }
+@keyframes glitzer { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1.15) rotate(20deg); } 60% { opacity: 0.6; transform: scale(0.8) rotate(30deg); } }
 @keyframes flackern { 0% { opacity: 0.2; } 20% { opacity: 0.9; } 35% { opacity: 0.1; } 55% { opacity: 1; } 70% { opacity: 0.5; } 100% { opacity: 1; } }
 .tuer-offen { display: none; }
 html.tuer-auf .tuer-offen { display: inline; }

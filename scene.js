@@ -392,26 +392,40 @@
     el("path", { d: `M${cx} ${cy + 10} l-7 -4 l0 7 Z M${cx} ${cy + 10} l7 -4 l0 7 Z M${cx} ${cy + 10} l-4 9 M${cx} ${cy + 10} l4 9`, fill: "#a8322c", stroke: "#a8322c", "stroke-width": 2, "stroke-linejoin": "round" }, g);
   }
 
-  // Lichterkette an Giebeln und Dachkante
+  // Glitzernde Eiszapfen-Lichter an Giebeln und Dachkante
   {
     const g = dg("lichter", house), gl = dg("lichter", houseLights);
     const lines = [[[276, 489], [346, 386], [416, 489]], [[474, 441], [531, 366], [588, 441]], [[386, 519], [642, 519]]];
+    let seed = 7;
+    const r = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const funkeln = (parent, x, y, size, fill) => {
+      const f = el("path", {
+        d: `M${x} ${y - size} L${x + size * 0.22} ${y - size * 0.22} L${x + size} ${y} L${x + size * 0.22} ${y + size * 0.22} L${x} ${y + size} L${x - size * 0.22} ${y + size * 0.22} L${x - size} ${y} L${x - size * 0.22} ${y - size * 0.22} Z`,
+        fill, class: "glitzer",
+      }, parent);
+      f.style.animationDelay = (r() * 3).toFixed(2) + "s";
+      f.style.animationDuration = (1.8 + r() * 1.8).toFixed(2) + "s";
+    };
     lines.forEach((pts) => {
       for (let i = 0; i < pts.length - 1; i++) {
         const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
-        const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / 13);
-        let wire = `M${x1} ${y1}`;
-        for (let k = 1; k <= n; k++) {
-          const t = k / n, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
-          const px = x1 + (x2 - x1) * (t - 0.5 / n), py = y1 + (y2 - y1) * (t - 0.5 / n) + 4;
-          wire += ` Q${px.toFixed(1)} ${py.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
-          if (k < n || i === pts.length - 2) {
-            el("circle", { cx: x, cy: y + 2.5, r: 2.2, fill: "#f3ecd6" }, g);
-            el("circle", { cx: x, cy: y + 2.5, r: 6.5, fill: "#ffc95a", opacity: 0.5 }, gl);
-            el("circle", { cx: x, cy: y + 2.5, r: 2.6, fill: "#ffe08a" }, gl);
-          }
+        const n = Math.round(Math.hypot(x2 - x1, y2 - y1) / (y1 === y2 ? 6.5 : 8.5));
+        for (let k = (i === 0 ? 0 : 1); k <= n; k++) {
+          const t = k / n, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t + 1.5;
+          // längere Zapfen an der Traufe, kürzere an den Giebeln, immer etwas unregelmäßig
+          const flach = y1 === y2;
+          const len = (flach ? 8 : 5) + r() * (flach ? 14 : 8) + (k % 3 === 0 ? 4 : 0);
+          const w = 1.4 + r() * 0.9;
+          const d = `M${(x - w).toFixed(1)} ${y.toFixed(1)} Q${x.toFixed(1)} ${(y - 1).toFixed(1)} ${(x + w).toFixed(1)} ${y.toFixed(1)} L${(x + 0.3).toFixed(1)} ${(y + len).toFixed(1)} Q${x.toFixed(1)} ${(y + len + 1).toFixed(1)} ${(x - 0.3).toFixed(1)} ${(y + len).toFixed(1)} Z`;
+          // tagsüber: Eis
+          el("path", { d, fill: "#eaf3f8", opacity: 0.88 }, g);
+          el("path", { d: `M${(x - w * 0.4).toFixed(1)} ${(y + 1).toFixed(1)} L${(x - 0.1).toFixed(1)} ${(y + len * 0.75).toFixed(1)}`, stroke: "#ffffff", "stroke-width": 0.6, opacity: 0.9 }, g);
+          if (r() < 0.35) funkeln(g, x, y + len * (0.5 + r() * 0.5), 2.6 + r() * 1.6, "#ffffff");
+          // abends: leuchtende Zapfen
+          el("path", { d, fill: "#f4f8ff", opacity: 0.95 }, gl);
+          el("ellipse", { cx: x, cy: y + len * 0.6, rx: 3.5, ry: len * 0.55 + 3, fill: "#d6e6ff", opacity: 0.2 }, gl);
+          if (r() < 0.45) funkeln(gl, x, y + len * (0.4 + r() * 0.6), 3 + r() * 2, "#ffffff");
         }
-        el("path", { d: wire, fill: "none", stroke: "#3a3330", "stroke-width": 1, opacity: 0.7 }, g);
       }
     });
   }
